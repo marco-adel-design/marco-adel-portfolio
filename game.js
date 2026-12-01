@@ -34,7 +34,7 @@
   /* ================================================ */
 
   var KEY = "marcoGame.v1";
-  var ACCESS_KEY = "marcoGame.access.v1";
+  var ACCESS_KEY = "marcoGame.access.v2"; // غيّر الرقم ده لو عايز كل الأجهزة تكتب الكود من الأول
   var accessCode = "";
   var LOGO = "./logo.png";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,8 +101,6 @@
     return "";
   }
   function savedAccess() {
-    // للتجربة: افتح الموقع بـ ?relock=1 في آخر الرابط عشان الكود المحفوظ يتمسح وخانة الكود تظهر تاني
-    try { if (/[?&]relock=/.test(location.search)) localStorage.removeItem(ACCESS_KEY); } catch (e) {}
     var c = "";
     try { c = localStorage.getItem(ACCESS_KEY) || ""; } catch (e) {}
     return validCode(c); // بنراجعه على القايمة الحالية، فالكود اللي اتشال بيقفل تاني
