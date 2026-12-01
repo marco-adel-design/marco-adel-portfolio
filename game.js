@@ -4,6 +4,13 @@
   var MARCO_GAME = {
     // احتمال ظهور كل خصم (النسب دي مجموعها 100). مفتاح = قيمة الخصم على الكارت.
     weights: { 40: 0, 30: 0, 20: 20, 10: 40, 5: 40 },
+    // أكواد الدخول: أي كود من القايمة دي بيفتح اللعبة. ضيف كود جديد بين علامتين تنصيص وبعده فاصلة.
+    // مهم: الأكواد موجودة في كود الصفحة، فهي بوابة خفيفة للعملاء مش حماية قوية.
+    accessCodes: ["MARQO2026"],
+    // نصوص شاشة القفل
+    lockLede: "اللعبة دي بالدعوة بس من مارقو. معاك كود؟ اكتبه وافتح اللعبة.",
+    lockHint: "الكود بيدّيه مارقو لعملائه.",
+    wrongCodeLine: "الكود ده مش مظبوط، راجعه كويس وجرب تاني.",
     // true = لعب مفتوح بدون حد (للتجربة). خليها false عشان ترجع قاعدة المحاولة الواحدة كل أسبوع
     unlimitedPlays: true,
     // عدد مرات اللعب المسموحة لكل جهاز في الفترة دي
@@ -27,6 +34,8 @@
   /* ================================================ */
 
   var KEY = "marcoGame.v1";
+  var ACCESS_KEY = "marcoGame.access.v1";
+  var accessCode = "";
   var LOGO = "./logo.png";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var CFG = MARCO_GAME;
@@ -80,9 +89,21 @@
       fetch(CFG.logEndpoint, {
         method: "POST", mode: "no-cors", keepalive: true,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ device: deviceId(), discount: play.prize, ua: navigator.userAgent })
+        body: JSON.stringify({ device: deviceId(), discount: play.prize, ua: navigator.userAgent, code: accessCode })
       }).catch(function () {});
     } catch (e) {}
+  }
+  function normCode(c) { return String(c || "").replace(/\s+/g, "").toUpperCase(); }
+  function validCode(c) {
+    c = normCode(c);
+    if (!c) return "";
+    for (var i = 0; i < CFG.accessCodes.length; i++) if (normCode(CFG.accessCodes[i]) === c) return c;
+    return "";
+  }
+  function savedAccess() {
+    var c = "";
+    try { c = localStorage.getItem(ACCESS_KEY) || ""; } catch (e) {}
+    return validCode(c); // بنراجعه على القايمة الحالية، فالكود اللي اتشال بيقفل تاني
   }
   function playsUsed() {
     var v = readStore();
@@ -113,26 +134,58 @@
     section.id = "game";
     section.appendChild(el("p", "marco-label", "لعبة"));
     section.appendChild(el("h2", "marco-h2", "العب واكسب خصم"));
-    section.appendChild(el("p", "marco-lede", "خمس كروت بخصومات مختلفة. بصّ عليهم كويس، هيتقلبوا ويتبدلوا بسرعة، واختار كارت. محاولة واحدة كل أسبوع."));
+    var lede = el("p", "marco-lede", "");
+    section.appendChild(lede);
+    var lock = el("form", "mg-lock");
+    lock.setAttribute("novalidate", "");
+    var inp = el("input", "mg-input");
+    inp.type = "text"; inp.placeholder = "اكتب الكود"; inp.autocomplete = "off";
+    inp.setAttribute("autocapitalize", "characters"); inp.setAttribute("spellcheck", "false");
+    inp.setAttribute("aria-label", "كود الدخول");
+    var go = el("button", "marco-btn marco-btn-solid", "افتح اللعبة");
+    go.type = "submit";
+    var msg = el("p", "mg-lockmsg", "");
+    msg.setAttribute("aria-live", "polite");
+    lock.appendChild(inp); lock.appendChild(go); lock.appendChild(msg);
+    lock.appendChild(el("p", "mg-hint", CFG.lockHint));
+    section.appendChild(lock);
+    var gameBody = el("div", "mg-body");
+    section.appendChild(gameBody);
+    function setState(open) {
+      lede.textContent = open ? "خمس كروت بخصومات مختلفة. بصّ عليهم كويس، هيتقلبوا ويتبدلوا بسرعة، واختار كارت. محاولة واحدة كل أسبوع." : CFG.lockLede;
+      lock.hidden = open; gameBody.hidden = !open;
+      if (open) layoutCards();
+    }
+    lock.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var c = validCode(inp.value);
+      if (!c) { msg.textContent = CFG.wrongCodeLine; return; }
+      accessCode = c;
+      try { localStorage.setItem(ACCESS_KEY, c); } catch (e) {}
+      msg.textContent = "";
+      setState(true);
+    });
     board = el("div", "mg-board");
     board.setAttribute("dir", "ltr");
-    section.appendChild(board);
+    gameBody.appendChild(board);
     statusEl = el("p", "mg-status");
     statusEl.setAttribute("aria-live", "polite");
-    section.appendChild(statusEl);
+    gameBody.appendChild(statusEl);
     actions = el("div", "mg-actions");
     startBtn = el("button", "marco-btn marco-btn-solid", "ابدأ اللعب");
     startBtn.type = "button";
     startBtn.addEventListener("click", start);
     actions.appendChild(startBtn);
-    section.appendChild(actions);
+    gameBody.appendChild(actions);
     resultEl = el("div", "mg-result");
     resultEl.hidden = true;
-    section.appendChild(resultEl);
+    gameBody.appendChild(resultEl);
     layoutCards(true);
     window.addEventListener("resize", onResize);
     var st = playsUsed();
     if (st.used >= CFG.playsAllowed) showPlayed(st);
+    accessCode = savedAccess();
+    setState(!!accessCode);
   }
 
   function makeCards(values) {
@@ -198,7 +251,7 @@
   function onResize() {
     if (!board) return;
     var w = board.clientWidth;
-    if (w === geo.w) return;
+    if (!w || w === geo.w) return;
     layoutCards();
   }
 
