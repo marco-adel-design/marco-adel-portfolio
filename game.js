@@ -18,8 +18,8 @@
     playedLine: "إنت لعبت قبل كده، وكل واحد له محاولة واحدة كل أسبوع.",
     // سطر الانتظار، {days} بتتبدل بعدد الأيام المتبقية
     waitLine: "تقدر تلعب تاني كمان {days}.",
-    shuffleSwaps: 9,        // عدد التبديلات
-    swapMs: 380,            // مدة كل تبديلة بالملي ثانية
+    shuffleSteps: 12,       // عدد الجولات (كل جولة بتبدّل زوجين مع بعض)
+    swapMs: 110,            // مدة كل جولة بالملي ثانية (الشفل كله حوالي 1.3 ثانية)
     showMs: 2600            // مدة عرض الخصومات قبل ما تتقلب
   };
   /* ================================================ */
@@ -244,15 +244,16 @@
     setBack(true);
     await sleep(reduce ? 200 : 700);
     statusEl.textContent = "الكروت بتتبدل... عينك عليها";
-    var n = reduce ? 3 : CFG.shuffleSwaps, last = "";
+    var n = reduce ? 3 : CFG.shuffleSteps;
     for (var s = 0; s < n; s++) {
-      var a, b, key;
-      do {
-        a = Math.floor(Math.random() * 5); b = Math.floor(Math.random() * 5);
-        key = Math.min(a, b) + "-" + Math.max(a, b);
-      } while (a === b || key === last);
-      last = key;
-      await swapAnim(a, b);
+      // أربع كروت مختلفة، بنبدّل زوجين في نفس الوقت (أو زوج واحد في وضع تقليل الحركة)
+      var ids = [0, 1, 2, 3, 4];
+      for (var q = ids.length - 1; q > 0; q--) {
+        var j = Math.floor(Math.random() * (q + 1)), t = ids[q]; ids[q] = ids[j]; ids[j] = t;
+      }
+      var jobs = [swapAnim(ids[0], ids[1])];
+      if (!reduce) jobs.push(swapAnim(ids[2], ids[3]));
+      await Promise.all(jobs);
     }
     statusEl.textContent = "اختار كارت";
     cards.forEach(function (c) { c.el.classList.add("is-pick"); c.el.tabIndex = 0; });
