@@ -28,7 +28,7 @@
 .mg-copy{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #d9b45c;background:transparent;color:#e8c979;font-family:inherit;font-size:13px;cursor:pointer}
 .mg-claim{margin:14px 0 0;font-size:13.5px;color:#e8c979;line-height:1.8}
 @media (prefers-reduced-motion:reduce){.mg-inner{transition-duration:.15s}}
-.mg-lock{max-width:360px;margin:20px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.mg-lock{max-width:360px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
 .mg-input{width:100%;min-height:50px;border-radius:14px;border:1.5px solid rgba(217,180,92,.55);background:#0a0a0a;color:#f8f3e6;font-family:inherit;font-size:18px;letter-spacing:.14em;text-align:center;direction:ltr;padding:0 14px;text-transform:uppercase}
 .mg-input::placeholder{letter-spacing:0;text-transform:none;color:#8d8576;direction:rtl}
 .mg-input:focus{outline:2px solid #e8c979;outline-offset:2px}
