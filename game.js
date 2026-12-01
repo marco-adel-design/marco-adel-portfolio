@@ -101,6 +101,8 @@
     return "";
   }
   function savedAccess() {
+    // للتجربة: افتح الموقع بـ ?relock=1 في آخر الرابط عشان الكود المحفوظ يتمسح وخانة الكود تظهر تاني
+    try { if (/[?&]relock=/.test(location.search)) localStorage.removeItem(ACCESS_KEY); } catch (e) {}
     var c = "";
     try { c = localStorage.getItem(ACCESS_KEY) || ""; } catch (e) {}
     return validCode(c); // بنراجعه على القايمة الحالية، فالكود اللي اتشال بيقفل تاني
