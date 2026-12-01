@@ -1,0 +1,30 @@
+.rv{direction:rtl;text-align:right}
+.rv .marco-lede{margin-inline:0 auto}
+.rv-form{max-width:560px;margin:22px 0 0;display:flex;flex-direction:column;gap:14px;padding:18px 16px;border:1px solid rgba(217,180,92,.28);border-radius:18px;background:#d6b25a0d}
+.rv-field{display:flex;flex-direction:column;gap:6px}
+.rv-label{font-size:13px;font-weight:600;color:#e8c979}
+.rv-input{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1.5px solid rgba(217,180,92,.4);background:#0a0a0a;color:#f8f3e6;font-family:inherit;font-size:16px;padding:10px 14px;direction:rtl;text-align:right}
+.rv-input::placeholder{color:#8d8576}
+.rv-input:focus{outline:2px solid #e8c979;outline-offset:2px;border-color:transparent}
+.rv-textarea{resize:vertical;min-height:110px;line-height:1.7}
+.rv-trap{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0;pointer-events:none}
+.rv-submit{align-self:flex-start;cursor:pointer;font-family:inherit;min-height:48px}
+.rv-submit[disabled]{opacity:.55;cursor:wait}
+.rv-status{min-height:22px;margin:0;font-size:14px;color:#f4eede}
+.rv-status.is-ok{color:#e8c979;font-weight:600}
+.rv-status.is-err{color:#f0b4a8}
+.rv-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px}
+.rv-subtitle{margin:0;font-size:19px;font-weight:700;color:#f8f3e6}
+.rv-count{font-size:13px;color:#a89f8c}
+.rv-empty{margin:0;padding:22px 16px;border:1px dashed rgba(217,180,92,.35);border-radius:16px;text-align:center;color:#a89f8c;font-size:15px}
+.rv-empty[hidden]{display:none}
+.rv-list{display:grid;grid-template-columns:1fr;gap:12px}
+.rv-card{padding:16px;border:1px solid rgba(217,180,92,.22);border-radius:16px;background:#14110c}
+.rv-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rv-avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#d9b45c;color:#14110c;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.rv-who{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.rv-name{font-size:15.5px;color:#f8f3e6;overflow-wrap:anywhere}
+.rv-role{font-size:12.5px;color:#e8c979;overflow-wrap:anywhere}
+.rv-date{flex:0 0 auto;font-size:11.5px;color:#8d8576}
+.rv-text{margin:0;font-size:15px;line-height:1.85;color:#f4eede;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (min-width:820px){.rv-list{grid-template-columns:1fr 1fr}.rv-form{padding:22px 22px}}

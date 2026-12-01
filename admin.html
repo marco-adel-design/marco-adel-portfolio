@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>إدارة الآراء</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#f4eede;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.7;padding:20px}
+.w{max-width:640px;margin:0 auto}
+h1{font-size:22px;color:#e8c979;margin:0 0 6px}
+p{color:#a89f8c;margin:0 0 16px;font-size:14px}
+input,button{font-family:inherit;font-size:16px}
+input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid rgba(217,180,92,.5);background:#111;color:#fff;padding:0 14px;direction:ltr;text-align:left}
+button{min-height:44px;border-radius:999px;border:1px solid #d9b45c;background:#d9b45c;color:#14110c;padding:0 20px;font-weight:700;cursor:pointer}
+button.del{background:transparent;color:#f0b4a8;border-color:#f0b4a8;min-height:38px;padding:0 14px;font-size:14px}
+.row{display:flex;gap:10px;margin:12px 0}
+.msg{min-height:22px;font-size:14px;color:#f0b4a8}
+.c{border:1px solid rgba(217,180,92,.25);border-radius:14px;padding:14px;margin:10px 0;background:#14110c}
+.c b{color:#f8f3e6}.c small{color:#e8c979;display:block}.c i{color:#8d8576;font-size:12px;font-style:normal}
+.c div{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>إدارة الآراء</h1>
+<p>اكتب كلمة السر (الخاصة بيك بس) وبعدين امسح أي رأي مش عايزه.</p>
+<div id="login">
+<input id="key" type="password" autocomplete="current-password" placeholder="كلمة السر" />
+<div class="row"><button id="go">دخول</button></div>
+</div>
+<div class="msg" id="msg"></div>
+<div id="list"></div>
+</div>
+<script>
+(function(){
+var key=localStorage.getItem("marcoAdminKey")||"";
+var $=function(i){return document.getElementById(i)};
+function msg(t){$("msg").textContent=t||""}
+function load(){
+  fetch("/api/reviews").then(function(r){return r.json()}).then(function(d){
+    var l=$("list");l.textContent="";
+    var a=d.reviews||[];
+    if(!a.length){msg("مفيش آراء دلوقتي.");return}
+    msg(a.length+" رأي");
+    a.forEach(function(r){
+      var c=document.createElement("div");c.className="c";
+      var b=document.createElement("b");b.textContent=r.n;
+      var s=document.createElement("small");s.textContent=r.r||"";
+      var t=document.createElement("div");t.textContent=r.t;
+      var i=document.createElement("i");i.textContent=new Date(r.ts).toLocaleString("ar-EG");
+      var x=document.createElement("button");x.className="del";x.textContent="مسح الرأي";
+      x.onclick=function(){
+        if(!confirm("تمسح الرأي ده؟"))return;
+        x.disabled=true;
+        fetch("/api/reviews?id="+encodeURIComponent(r.id),{method:"DELETE",headers:{"x-admin-key":key}})
+          .then(function(res){ if(res.status===401){msg("كلمة السر غلط.");x.disabled=false;return}
+            if(res.ok){c.remove();msg("اتمسح.");} else {msg("حصلت مشكلة.");x.disabled=false;} });
+      };
+      c.appendChild(b);c.appendChild(s);c.appendChild(t);c.appendChild(i);c.appendChild(document.createElement("br"));c.appendChild(x);
+      l.appendChild(c);
+    });
+  }).catch(function(){msg("مفيش اتصال.")});
+}
+function enter(){
+  key=$("key").value.trim()||key;
+  fetch("/api/admin-check",{headers:{"x-admin-key":key}}).then(function(r){
+    if(r.ok){localStorage.setItem("marcoAdminKey",key);$("login").hidden=true;msg("");load();}
+    else{msg("كلمة السر غلط.");}
+  }).catch(function(){msg("مفيش اتصال.")});
+}
+$("go").onclick=enter;
+$("key").addEventListener("keydown",function(e){if(e.key==="Enter")enter()});
+if(key){enter()}
+})();
+</script>
+</body>
+</html>
