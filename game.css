@@ -18,7 +18,7 @@
 .mg-status{min-height:26px;margin:16px 0 0;font-size:15px;font-weight:600;color:#f4eede}
 .mg-actions{margin-top:14px}
 .mg-actions .marco-btn{cursor:pointer;font-family:inherit}
-.mg-actions .marco-btn[disabled]{opacity:.5;cursor:default}
+.mg [hidden],.mg-actions .marco-btn[disabled]{display:none!important}
 .mg-result{margin:18px auto 0;max-width:420px;border:1px solid rgba(217,180,92,.5);border-radius:16px;padding:18px 16px;background:#d6b25a10}
 .mg-result[hidden]{display:none}
 .mg-big{font-family:var(--file-font-display);font-size:44px;font-weight:700;color:#f4d98a;line-height:1.2;margin:0}
