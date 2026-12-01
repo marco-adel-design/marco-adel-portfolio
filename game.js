@@ -4,6 +4,8 @@
   var MARCO_GAME = {
     // احتمال ظهور كل خصم (النسب دي مجموعها 100). مفتاح = قيمة الخصم على الكارت.
     weights: { 40: 0, 30: 0, 20: 20, 10: 40, 5: 40 },
+    // true = لعب مفتوح بدون حد (للتجربة). خليها false عشان ترجع قاعدة المحاولة الواحدة كل أسبوع
+    unlimitedPlays: true,
     // عدد مرات اللعب المسموحة لكل جهاز في الفترة دي
     playsAllowed: 1,
     // الفترة بالأيام (7 = مرة كل أسبوع). 0 = مرة واحدة بس طول العمر
@@ -84,7 +86,7 @@
   }
   function playsUsed() {
     var v = readStore();
-    if (!v) return { used: 0, last: null, until: 0 };
+    if (CFG.unlimitedPlays || !v) return { used: 0, last: null, until: 0 };
     var list = v.plays.filter(function (p) {
       return !CFG.windowDays || Date.now() - p.t < CFG.windowDays * 864e5;
     });
@@ -94,6 +96,7 @@
   function recordPlay(p) {
     var v = readStore() || { id: deviceId(), fp: fp(), plays: [] };
     if (!v.id) v.id = deviceId();
+    if (CFG.unlimitedPlays) { writeStore(v); return; } // وضع التجربة: بنحفظ رقم الجهاز بس ومبنعدش المحاولات
     v.plays = v.plays.filter(function (x) { return !CFG.windowDays || Date.now() - x.t < CFG.windowDays * 864e5; });
     v.plays.push(p);
     writeStore(v);
@@ -306,6 +309,12 @@
     }
     resultEl.hidden = false;
     if (!again) logPlay(play);
+    if (CFG.unlimitedPlays && !again) {
+      startBtn.textContent = "العب تاني";
+      startBtn.hidden = false;
+      startBtn.disabled = false;
+      return;
+    }
     startBtn.hidden = true;
     startBtn.disabled = true;
   }
