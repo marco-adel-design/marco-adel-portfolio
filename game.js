@@ -134,10 +134,21 @@
     section.id = "game";
     section.appendChild(el("p", "marco-label", "لعبة"));
     section.appendChild(el("h2", "marco-h2", "العب واكسب خصم"));
-    var lede = el("p", "marco-lede", "");
-    section.appendChild(lede);
+    section.appendChild(el("p", "marco-lede", "خمس كروت بخصومات مختلفة. بصّ عليهم كويس، هيتقلبوا ويتبدلوا بسرعة، واختار كارت. محاولة واحدة كل أسبوع."));
+    board = el("div", "mg-board");
+    board.setAttribute("dir", "ltr");
+    section.appendChild(board);
+    statusEl = el("p", "mg-status");
+    statusEl.setAttribute("aria-live", "polite");
+    section.appendChild(statusEl);
+    actions = el("div", "mg-actions");
+    startBtn = el("button", "marco-btn marco-btn-solid", "ابدأ اللعب");
+    startBtn.type = "button";
+    startBtn.addEventListener("click", start);
+    // خانة الكود: بتظهر مكان زرار البدء لحد ما اللاعب يكتب كود صح
     var lock = el("form", "mg-lock");
     lock.setAttribute("novalidate", "");
+    lock.appendChild(el("p", "mg-hint", CFG.lockLede));
     var inp = el("input", "mg-input");
     inp.type = "text"; inp.placeholder = "اكتب الكود"; inp.autocomplete = "off";
     inp.setAttribute("autocapitalize", "characters"); inp.setAttribute("spellcheck", "false");
@@ -148,13 +159,19 @@
     msg.setAttribute("aria-live", "polite");
     lock.appendChild(inp); lock.appendChild(go); lock.appendChild(msg);
     lock.appendChild(el("p", "mg-hint", CFG.lockHint));
-    section.appendChild(lock);
-    var gameBody = el("div", "mg-body");
-    section.appendChild(gameBody);
+    actions.appendChild(lock);
+    actions.appendChild(startBtn);
+    section.appendChild(actions);
+    resultEl = el("div", "mg-result");
+    resultEl.hidden = true;
+    section.appendChild(resultEl);
     function setState(open) {
-      lede.textContent = open ? "خمس كروت بخصومات مختلفة. بصّ عليهم كويس، هيتقلبوا ويتبدلوا بسرعة، واختار كارت. محاولة واحدة كل أسبوع." : CFG.lockLede;
-      lock.hidden = open; gameBody.hidden = !open;
-      if (open) layoutCards();
+      lock.hidden = open;
+      startBtn.hidden = !open;
+      if (open) {
+        var st = playsUsed();
+        if (st.used >= CFG.playsAllowed) showPlayed(st);
+      }
     }
     lock.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -165,25 +182,8 @@
       msg.textContent = "";
       setState(true);
     });
-    board = el("div", "mg-board");
-    board.setAttribute("dir", "ltr");
-    gameBody.appendChild(board);
-    statusEl = el("p", "mg-status");
-    statusEl.setAttribute("aria-live", "polite");
-    gameBody.appendChild(statusEl);
-    actions = el("div", "mg-actions");
-    startBtn = el("button", "marco-btn marco-btn-solid", "ابدأ اللعب");
-    startBtn.type = "button";
-    startBtn.addEventListener("click", start);
-    actions.appendChild(startBtn);
-    gameBody.appendChild(actions);
-    resultEl = el("div", "mg-result");
-    resultEl.hidden = true;
-    gameBody.appendChild(resultEl);
     layoutCards(true);
     window.addEventListener("resize", onResize);
-    var st = playsUsed();
-    if (st.used >= CFG.playsAllowed) showPlayed(st);
     accessCode = savedAccess();
     setState(!!accessCode);
   }
@@ -283,7 +283,7 @@
   }
 
   async function start() {
-    if (busy) return;
+    if (busy || !accessCode) return;
     var st = playsUsed();
     if (st.used >= CFG.playsAllowed) { showPlayed(st); return; }
     busy = true;
